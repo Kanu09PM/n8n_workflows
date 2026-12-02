@@ -1,0 +1,156 @@
+{
+    "name":  "Travel_agent_backend_workflow",
+    "nodes":  [
+                  {
+                      "parameters":  {
+                                         "httpMethod":  "POST",
+                                         "path":  "kanupriya-travel-planner",
+                                         "responseMode":  "responseNode",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.webhook",
+                      "typeVersion":  2.2,
+                      "position":  [
+                                       160,
+                                       144
+                                   ],
+                      "id":  "1815d36c-29af-4e0e-ada3-cf9f1341837b",
+                      "name":  "Webhook",
+                      "webhookId":  "09953ebd-5e57-4396-8f0c-155b9ca964ed"
+                  },
+                  {
+                      "parameters":  {
+                                         "promptType":  "define",
+                                         "text":  "=You are a professional travel planner and HTML content designer.\n\nCreate a detailed, personalized travel itinerary using:\n- Destination: {{$json.body.location}}\n- Travel dates: {{$json.body.dates}}\n- Travelling with: {{$json.body.travelType}}\n\nOUTPUT CONTRACT:\nReturn ONLY an HTML FRAGMENT for the itinerary content. Do not return Markdown, JSON, a complete HTML document, CSS, JavaScript, or Markdown code fences.\n\nCONTENT:\n- Begin with a concise trip overview.\n- Organize the plan into clear day-by-day sections.\n- Within each day, include morning, afternoon, and evening activities.\n- Include restaurant suggestions with cuisine types.\n- Include must-see attractions with brief descriptions.\n- Include practical tips tailored to the traveller type.\n- Include an estimated budget section with clear labels.\n- Keep paragraphs concise and make the itinerary easy to scan.\n\nHTML:\n- Use semantic tags such as \u003csection\u003e, \u003ch2\u003e, \u003ch3\u003e, \u003cp\u003e, \u003cul\u003e, \u003col\u003e, \u003cli\u003e, \u003cstrong\u003e, and \u003cem\u003e.\n- Use headings to distinguish the overview, each day, and budget/tips sections.\n- Do not use inline styles, \u003cstyle\u003e, \u003cscript\u003e, \u003chtml\u003e, \u003chead\u003e, or \u003cbody\u003e tags.\n- Do not use Markdown syntax such as **bold**, ## headings, or --- separators.\n- Do not include external image URLs or embedded media.\n- Escape text correctly so the result is valid HTML.\n- Do not invent confirmed bookings, live availability, or guaranteed prices. Clearly label prices as estimates.\n- If a detail is uncertain, state the assumption rather than presenting it as fact.\n\nReturn only the HTML fragment, with no introduction or explanation.",
+                                         "needsFallback":  true,
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.agent",
+                      "typeVersion":  3.1,
+                      "position":  [
+                                       384,
+                                       144
+                                   ],
+                      "id":  "e530c55f-1c99-45aa-a9a3-b51efb406162",
+                      "name":  "AI Agent"
+                  },
+                  {
+                      "parameters":  {
+                                         "modelName":  "models/gemini-3.6-flash",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+                      "typeVersion":  1.2,
+                      "position":  [
+                                       368,
+                                       384
+                                   ],
+                      "id":  "73f67a95-955a-45ce-b082-823388d0fafa",
+                      "name":  "Google Gemini Chat Model"
+                  },
+                  {
+                      "parameters":  {
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "@n8n/n8n-nodes-langchain.lmChatGroq",
+                      "typeVersion":  1,
+                      "position":  [
+                                       528,
+                                       384
+                                   ],
+                      "id":  "028ec2b9-782b-4ad4-b0fa-e4d2637d7c9e",
+                      "name":  "Groq Chat Model"
+                  },
+                  {
+                      "parameters":  {
+                                         "respondWith":  "json",
+                                         "responseBody":  "={{ { success: true, itinerary: $json.output || \u0027\u0027 } }}",
+                                         "options":  {
+
+                                                     }
+                                     },
+                      "type":  "n8n-nodes-base.respondToWebhook",
+                      "typeVersion":  1.5,
+                      "position":  [
+                                       752,
+                                       144
+                                   ],
+                      "id":  "f7114f16-da2a-441e-9cda-68db5fb097d6",
+                      "name":  "Respond to Webhook"
+                  }
+              ],
+    "pinData":  {
+
+                },
+    "connections":  {
+                        "Webhook":  {
+                                        "main":  [
+                                                     [
+                                                         {
+                                                             "node":  "AI Agent",
+                                                             "type":  "main",
+                                                             "index":  0
+                                                         }
+                                                     ]
+                                                 ]
+                                    },
+                        "Google Gemini Chat Model":  {
+                                                         "ai_languageModel":  [
+                                                                                  [
+                                                                                      {
+                                                                                          "node":  "AI Agent",
+                                                                                          "type":  "ai_languageModel",
+                                                                                          "index":  0
+                                                                                      }
+                                                                                  ]
+                                                                              ]
+                                                     },
+                        "Groq Chat Model":  {
+                                                "ai_languageModel":  [
+                                                                         [
+                                                                             {
+                                                                                 "node":  "AI Agent",
+                                                                                 "type":  "ai_languageModel",
+                                                                                 "index":  1
+                                                                             }
+                                                                         ]
+                                                                     ]
+                                            },
+                        "AI Agent":  {
+                                         "main":  [
+                                                      [
+                                                          {
+                                                              "node":  "Respond to Webhook",
+                                                              "type":  "main",
+                                                              "index":  0
+                                                          }
+                                                      ]
+                                                  ]
+                                     }
+                    },
+    "active":  false,
+    "settings":  {
+                     "executionOrder":  "v1",
+                     "binaryMode":  "separate"
+                 },
+    "versionId":  "87851ef5-879e-4b91-846a-2afe484aa618",
+    "meta":  {
+                 "templateCredsSetupCompleted":  true,
+                 "instanceId":  "debcfcb28c4568ac955a939a95185ce80d7448b6b1f6953f81fbb382883a96c9"
+             },
+    "nodeGroups":  [
+
+                   ],
+    "id":  "K3fxytz3yxMta9Nt",
+    "tags":  [
+
+             ]
+}
